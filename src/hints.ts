@@ -1,0 +1,68 @@
+import type { CorpusName } from './types.js';
+
+/** Remedies keyed by `<corpus>:<feature>`. Kept short: one actionable sentence each. */
+const HINTS: Record<string, string> = {
+  'name:non-latin-script': 'Match letters with \\p{L} and marks with \\p{M} (u flag) instead of A-Z.',
+  'name:diacritics': 'Match letters with \\p{L} (u flag) instead of A-Z.',
+  'name:combining-marks': 'Allow \\p{M} next to \\p{L}; many scripts spell letters with combining marks.',
+  'name:decomposed-unicode': 'Normalize input with value.normalize("NFC") before validating.',
+  'name:apostrophe': "Allow the apostrophe (').",
+  'name:typographic-apostrophe': 'Allow U+2019 (’) and U+02BB (ʻ); phone keyboards insert them automatically.',
+  'name:hyphen': 'Allow the hyphen (-).',
+  'name:space': 'Allow spaces inside the name.',
+  'name:period': 'Allow the period (.).',
+  'name:inner-capital': 'Do not force "Capitalized" casing.',
+  'name:lowercase-initial': 'Do not require an upper-case first letter.',
+  'name:single-character': 'Lower the minimum length to 1.',
+  'name:two-characters': 'Lower the minimum length to 2 or less.',
+  'name:longer-than-20': 'Raise the maximum length (at least 50 for one name part).',
+  'name:longer-than-30': 'Raise the maximum length (at least 100 for a full name).',
+
+  'email:plus-tag': 'Allow + in the local part.',
+  'email:dot-in-local': 'Allow dots in the local part.',
+  'email:hyphen-in-local': 'Allow - in the local part.',
+  'email:underscore-in-local': 'Allow _ in the local part.',
+  'email:apostrophe-in-local': "Allow ' in the local part.",
+  'email:special-char-in-local': 'RFC 5322 allows !#$%&\'*+/=?^_`{|}~- in the local part.',
+  'email:digits-only-local': 'Do not require a letter in the local part.',
+  'email:single-char-local': 'Lower the minimum local-part length to 1.',
+  'email:long-local': 'The local part may be up to 64 characters.',
+  'email:uppercase': 'Match case-insensitively (i flag).',
+  'email:subdomain': 'Allow any number of dot-separated domain labels.',
+  'email:hyphen-in-domain': 'Allow - inside domain labels.',
+  'email:digits-only-domain-label': 'Allow domain labels made only of digits.',
+  'email:punycode-domain': 'Allow -- inside domain labels (punycode starts with xn--).',
+  'email:unicode-domain': 'Convert the domain to punycode (URL / domainToASCII) before validating.',
+  'email:tld-longer-than-4': 'Do not cap TLD length at 4; allow 2-63.',
+  'email:tld-longer-than-6': 'Do not cap TLD length at 6; allow 2-63.',
+  'email:non-ascii-local': 'To support SMTPUTF8 addresses, allow non-ASCII in the local part.',
+
+  'phone:plus-prefix': 'Allow a leading +.',
+  'phone:00-prefix': 'Allow the 00 international prefix, or convert it to +.',
+  'phone:national-format': 'Accept national formats, or ask for the country separately.',
+  'phone:spaces': 'Strip spaces before validating.',
+  'phone:hyphens': 'Strip hyphens before validating.',
+  'phone:dots': 'Strip dots before validating.',
+  'phone:slash': 'Strip slashes before validating.',
+  'phone:parentheses': 'Strip parentheses before validating.',
+  'phone:no-separators': 'Do not require separators.',
+  'phone:10-or-fewer-digits': 'Do not require more than 10 digits; many countries have short numbers.',
+  'phone:13-or-more-digits': 'Allow up to 15 digits (the E.164 maximum).',
+  'phone:extension': 'Offer a separate extension field or allow "ext.".',
+
+  'postal-code:letters': 'Allow letters; many countries use alphanumeric codes.',
+  'postal-code:digits-only': 'Allow codes made only of digits.',
+  'postal-code:lowercase': 'Upper-case the input before validating.',
+  'postal-code:space': 'Allow a space inside the code.',
+  'postal-code:hyphen': 'Allow a hyphen inside the code.',
+  'postal-code:leading-zero': 'Treat the code as text, never as a number.',
+  'postal-code:4-or-fewer-characters': 'Lower the minimum length to 3.',
+  'postal-code:5-characters': 'Allow 5-character codes.',
+  'postal-code:6-characters': 'Allow 6-character codes.',
+  'postal-code:7-or-more-characters': 'Raise the maximum length to at least 10.',
+  'postal-code:no-postal-code': 'Make the field optional; some countries have no postal codes.',
+};
+
+export function hintFor(corpus: CorpusName, feature: string): string | undefined {
+  return HINTS[`${corpus}:${feature}`];
+}

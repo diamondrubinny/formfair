@@ -1,0 +1,63 @@
+{
+  "name": "formfair",
+  "version": "0.1.0",
+  "description": "Find out which real people your form validation rejects. Runs your validator against a worldwide corpus of valid names, emails, phone numbers and postal codes.",
+  "author": "Diamond Rubinny <d@rubinny.net>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "formfair": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./corpus/*.json": "./corpus/*.json"
+  },
+  "files": [
+    "dist",
+    "corpus",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "validation",
+    "forms",
+    "i18n",
+    "internationalization",
+    "inclusive",
+    "names",
+    "postal-code",
+    "phone",
+    "email",
+    "regex",
+    "testing",
+    "falsehoods"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formfair/formfair.git"
+  },
+  "bugs": {
+    "url": "https://github.com/formfair/formfair/issues"
+  },
+  "homepage": "https://github.com/formfair/formfair#readme",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "corpus": "email",
+  "sources": {
+    "rfc5322": "https://www.rfc-editor.org/rfc/rfc5322",
+    "rfc5321": "https://www.rfc-editor.org/rfc/rfc5321",
+    "rfc6531": "https://www.rfc-editor.org/rfc/rfc6531",
+    "rfc2606": "https://www.rfc-editor.org/rfc/rfc2606",
+    "iana-tlds": "https://www.iana.org/domains/root/db"
+  },
+  "cases": [
+    { "value": "user@example.com", "regions": [], "note": "Control: the simplest address.", "source": "rfc5322" },
+    { "value": "first.last@example.com", "regions": [], "note": "Dot in the local part.", "source": "rfc5322" },
+    { "value": "x.y.z@example.com", "regions": [], "note": "Several dots in the local part.", "source": "rfc5322" },
+    { "value": "first+tag@example.com", "regions": [], "note": "Plus addressing, widely used for filtering.", "source": "rfc5322" },
+    { "value": "user.name+tag+sorting@example.com", "regions": [], "note": "Dots and more than one plus sign.", "source": "rfc5322" },
+    { "value": "first_last@example.com", "regions": [], "note": "Underscore in the local part.", "source": "rfc5322" },
+    { "value": "first-last@example.com", "regions": [], "note": "Hyphen in the local part.", "source": "rfc5322" },
+    { "value": "o'brien@example.com", "regions": ["IE", "GB", "US"], "note": "Apostrophe is a legal local-part character; people named O'Brien have such addresses.", "source": "rfc5322" },
+    { "value": "user123@example.com", "regions": [], "note": "Digits in the local part.", "source": "rfc5322" },
+    { "value": "123456@example.com", "regions": ["CN"], "note": "All-digit local part, common with numeric account IDs.", "source": "rfc5322" },
+    { "value": "a@example.com", "regions": [], "note": "Single-character local part.", "source": "rfc5322" },
+    { "value": "User@Example.COM", "regions": [], "note": "Upper-case letters; domains are case-insensitive.", "source": "rfc5321" },
+    { "value": "firstname.middlename.lastname@example.com", "regions": [], "note": "Long but ordinary local part (29 characters).", "source": "rfc5321" },
+    { "value": "user@mail.example.com", "regions": [], "note": "Subdomain.", "source": "rfc5321" },
+    { "value": "user@a.b.example.com", "regions": [], "note": "Several subdomain levels.", "source": "rfc5321" },
+    { "value": "user@my-company.example", "regions": [], "note": "Hyphen in the domain; reserved 7-letter TLD .example.", "source": "rfc2606" },
+    { "value": "user@sub-domain.example.org", "regions": [], "note": "Hyphen in a subdomain label.", "source": "rfc5321" },
+    { "value": "user@123.example", "regions": [], "note": "All-digit domain label.", "source": "rfc5321" },
+    { "value": "user@example.co.uk", "regions": ["GB"], "note": "Two-level public suffix.", "source": "rfc5321" },
+    { "value": "user@example.io", "regions": [], "note": "Two-letter TLD.", "source": "iana-tlds" },
+    { "value": "user@example.museum", "regions": [], "note": "Six-letter TLD; breaks patterns limited to 2-4 letters.", "source": "iana-tlds" },
+    { "value": "user@example.technology", "regions": [], "note": "Ten-letter TLD; breaks patterns limited to 2-6 letters.", "source": "iana-tlds" },
+    { "value": "user@example.photography", "regions": [], "note": "Eleven-letter TLD.", "source": "iana-tlds" },
+    { "value": "user@xn--bcher-kva.example", "regions": ["DE"], "note": "Internationalized domain in its ASCII (punycode) form.", "source": "rfc5321" },
+
+    { "value": "user%team@example.com", "regions": [], "note": "Percent sign is a legal local-part character.", "source": "rfc5322", "confidence": "edge" },
+    { "value": "user&team@example.com", "regions": [], "note": "Ampersand is a legal local-part character.", "source": "rfc5322", "confidence": "edge" },
+    { "value": "user!tag@example.com", "regions": [], "note": "Exclamation mark is a legal local-part character.", "source": "rfc5322", "confidence": "edge" },
+    { "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com", "regions": [], "note": "Local part at the 64-character limit.", "source": "rfc5321", "confidence": "edge" },
+    { "value": "user@bücher.example", "regions": ["DE"], "note": "Internationalized domain typed in Unicode.", "source": "rfc6531", "confidence": "edge" },
+    { "value": "josé@example.com", "regions": ["ES", "MX"], "note": "Non-ASCII local part (SMTPUTF8).", "source": "rfc6531", "confidence": "edge" },
+    { "value": "用户@example.com", "regions": ["CN"], "note": "Non-Latin local part (SMTPUTF8).", "source": "rfc6531", "confidence": "edge" },
+    { "value": "\"john smith\"@example.com", "regions": [], "note": "Quoted local part containing a space.", "source": "rfc5322", "confidence": "edge" },
+    { "value": "user@[192.0.2.1]", "regions": [], "note": "Address literal instead of a domain name.", "source": "rfc5321", "confidence": "edge" }
+  ]
+}
