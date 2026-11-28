@@ -6,6 +6,7 @@ export function formatJson(report: Report): string {
     {
       field: report.field,
       target: report.target,
+      notes: report.notes,
       total: report.total,
       accepted: report.accepted,
       rejected: report.rejected,

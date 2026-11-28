@@ -81,6 +81,7 @@ export async function check(validator: Validator, options: CheckOptions): Promis
   return {
     field: options.field,
     target: validator.description,
+    notes: [...(validator.notes ?? [])],
     total: results.length,
     accepted: results.length - rejectedResults.length,
     rejected: rejectedResults.length,

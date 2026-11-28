@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { isUnanchored, parseRegex, regexValidator } from './adapters/regex.js';
+import { htmlValidator } from './adapters/html.js';
+import { jsonSchemaValidator } from './adapters/json-schema.js';
+import { moduleValidator } from './adapters/module.js';
+import { regexValidator } from './adapters/regex.js';
 import { casesForField } from './corpus.js';
 import { formatJson } from './reporters/json.js';
 import { formatPretty } from './reporters/pretty.js';
 import { check } from './runner.js';
-import { FIELDS, FormFairError, type Field } from './types.js';
+import { FIELDS, FormFairError, type Field, type Validator } from './types.js';
 
 const EXIT_OK = 0;
 const EXIT_REJECTIONS = 1;
@@ -15,22 +18,33 @@ const EXIT_USAGE = 2;
 const HELP = `formfair — find out which real people your form validation rejects
 
 Usage
-  formfair check --field <field> --regex <pattern> [options]
+  formfair check --field <field> <target> [options]
   formfair corpus --field <field> [--include-edge]
 
 Fields
   ${FIELDS.join(', ')}
 
+Target (exactly one)
+  --regex <pattern>        Pattern: bare (^[a-z]+$) or literal (/^[a-z]+$/i)
+  --module <file[#name]>   Local JS module exporting a function, a RegExp or a Zod-style schema.
+                           The module is executed: only use code you trust.
+  --html <file>            HTML file; emulates the browser's validation of one <input>
+  --json-schema <file>     JSON Schema file; evaluates type, pattern, minLength, maxLength, enum, const
+
+Target options
+  --flags <flags>          Regex flags for a bare --regex pattern (e.g. u, i)
+  --export <name>          Named export for --module (default: default, validate, schema)
+  --input <name-or-id>     Which <input> to test for --html
+  --pointer <json-pointer> Subschema for --json-schema (e.g. /properties/postalCode)
+
 Options
-  --regex <pattern>     Pattern to test: bare (^[a-z]+$) or literal (/^[a-z]+$/i)
-  --flags <flags>       Regex flags for a bare pattern (e.g. u, i)
-  --regions <list>      Only cases typical for these ISO countries (e.g. IE,GB,IL)
-  --include-edge        Also run inputs that are valid by standard but debatable in practice
-  --format <format>     pretty (default) or json
-  --fail-on <mode>      any (default): exit 1 if anything is rejected; none: always exit 0
-  --timeout <ms>        Abort a runaway pattern after this long (default 5000)
-  -h, --help            Show this help
-  -v, --version         Show the version
+  --regions <list>         Only cases typical for these ISO countries (e.g. IE,GB,IL)
+  --include-edge           Also run inputs that are valid by standard but debatable in practice
+  --format <format>        pretty (default) or json
+  --fail-on <mode>         any (default): exit 1 if anything is rejected; none: always exit 0
+  --timeout <ms>           Abort a runaway validator after this long (default 5000)
+  -h, --help               Show this help
+  -v, --version            Show the version
 
 Exit codes
   0 nothing rejected · 1 valid values rejected · 2 usage or runtime error
@@ -57,6 +71,60 @@ function parseRegions(value: string | undefined): string[] | undefined {
   return regions;
 }
 
+function readText(path: string, what: string): string {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    throw new FormFairError(`cannot read ${what} "${path}": ${(error as Error).message}`);
+  }
+}
+
+interface TargetFlags {
+  regex?: string | undefined;
+  module?: string | undefined;
+  html?: string | undefined;
+  'json-schema'?: string | undefined;
+  flags?: string | undefined;
+  export?: string | undefined;
+  input?: string | undefined;
+  pointer?: string | undefined;
+}
+
+function buildValidator(values: TargetFlags, timeoutMs: number | undefined): Validator {
+  const targets = (['regex', 'module', 'html', 'json-schema'] as const).filter((k) => values[k] !== undefined);
+  if (targets.length === 0) throw new FormFairError('missing target: pass --regex, --module, --html or --json-schema');
+  if (targets.length > 1) throw new FormFairError(`pass only one target, got: ${targets.map((t) => `--${t}`).join(', ')}`);
+  const timeout = timeoutMs !== undefined ? { timeoutMs } : {};
+
+  if (values.regex !== undefined) {
+    return regexValidator(values.regex, { ...timeout, ...(values.flags !== undefined ? { flags: values.flags } : {}) });
+  }
+  if (values.module !== undefined) {
+    return moduleValidator(values.module, {
+      ...timeout,
+      ...(values.export !== undefined ? { exportName: values.export } : {}),
+    });
+  }
+  if (values.html !== undefined) {
+    return htmlValidator(readText(values.html, 'HTML file'), {
+      ...timeout,
+      ...(values.input !== undefined ? { input: values.input } : {}),
+    });
+  }
+  const path = values['json-schema'] as string;
+  let schema: unknown;
+  try {
+    schema = JSON.parse(readText(path, 'JSON Schema file'));
+  } catch (error) {
+    if (error instanceof FormFairError) throw error;
+    throw new FormFairError(`"${path}" is not valid JSON: ${(error as Error).message}`);
+  }
+  return jsonSchemaValidator(schema, {
+    ...timeout,
+    ...(values.pointer !== undefined ? { pointer: values.pointer } : {}),
+  });
+}
+
 async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -64,7 +132,13 @@ async function main(argv: string[]): Promise<number> {
     options: {
       field: { type: 'string' },
       regex: { type: 'string' },
+      module: { type: 'string' },
+      html: { type: 'string' },
+      'json-schema': { type: 'string' },
       flags: { type: 'string' },
+      export: { type: 'string' },
+      input: { type: 'string' },
+      pointer: { type: 'string' },
       regions: { type: 'string' },
       'include-edge': { type: 'boolean', default: false },
       format: { type: 'string', default: 'pretty' },
@@ -98,7 +172,6 @@ async function main(argv: string[]): Promise<number> {
 
   if (command !== 'check') throw new FormFairError(`unknown command "${command}". Use "check" or "corpus"`);
 
-  if (values.regex === undefined) throw new FormFairError('missing --regex');
   if (values.format !== 'pretty' && values.format !== 'json') {
     throw new FormFairError('--format must be "pretty" or "json"');
   }
@@ -112,21 +185,14 @@ async function main(argv: string[]): Promise<number> {
   }
 
   const regions = parseRegions(values.regions);
-  const validator = regexValidator(values.regex, {
-    ...(values.flags !== undefined ? { flags: values.flags } : {}),
-    ...(timeoutMs !== undefined ? { timeoutMs } : {}),
-  });
+  const validator = buildValidator(values, timeoutMs);
   const report = await check(validator, { field, includeEdge, ...(regions ? { regions } : {}) });
 
   if (values.format === 'json') {
     console.log(formatJson(report));
   } else {
-    const notes: string[] = [];
-    if (isUnanchored(parseRegex(values.regex, values.flags).source)) {
-      notes.push('pattern is not anchored with ^ and $, so it accepts any text that contains a match');
-    }
     const color = process.stdout.isTTY === true && process.env['NO_COLOR'] === undefined;
-    console.log(formatPretty(report, { color, notes }));
+    console.log(formatPretty(report, { color }));
   }
 
   return report.rejected > 0 && values['fail-on'] === 'any' ? EXIT_REJECTIONS : EXIT_OK;

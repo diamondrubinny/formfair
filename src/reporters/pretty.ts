@@ -2,7 +2,7 @@ import type { Report } from '../types.js';
 
 export interface PrettyOptions {
   color?: boolean;
-  /** Extra lines printed under the summary (e.g. warnings about the target). */
+  /** Extra lines printed under the summary, after the report's own notes. */
   notes?: readonly string[];
 }
 
@@ -34,7 +34,7 @@ export function formatPretty(report: Report, options: PrettyOptions = {}): strin
   } else {
     lines.push(red(`✗ FAIL  ${report.rejected} of ${report.total} valid values rejected`));
   }
-  for (const note of options.notes ?? []) lines.push(dim(`  note: ${note}`));
+  for (const note of [...report.notes, ...(options.notes ?? [])]) lines.push(dim(`  note: ${note}`));
 
   if (report.rejected > 0) {
     lines.push('');

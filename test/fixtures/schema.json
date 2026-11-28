@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "postalCode": { "type": "string", "pattern": "^[0-9]{5}$", "description": "ZIP" },
+    "familyName": { "type": "string", "minLength": 2, "maxLength": 3 },
+    "email": { "type": "string", "format": "email", "anyOf": [{ "maxLength": 50 }] },
+    "age": { "type": "integer" },
+    "country": { "enum": ["10001", "75008"] },
+    "loose": { "type": ["string", "null"], "pattern": "[0-9]" }
+  }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <!-- <input name="ghost" pattern="x"> -->
+    <form>
+      <input type="hidden" name="csrf" value="t">
+      <label for="given">Given name</label>
+      <input id="given" name="given" pattern="[A-Za-z]{2,20}" required>
+      <label for="family">Family name</label>
+      <input id="family" name="family" minlength=2 maxlength='12'>
+      <label for="mail">Email</label>
+      <input id="mail" name="mail" type="email" required>
+      <label for="zip">ZIP</label>
+      <input id="zip" name="zip" type="number">
+      <label for="post">Postal code</label>
+      <input id="post" name="post" pattern="[A-Z0-9 &amp;-]{3,10}">
+      <label for="bad">Broken</label>
+      <input id="bad" name="bad" pattern="([a-z">
+      <input type="submit" value="Send">
+    </form>
+  </body>
+</html>

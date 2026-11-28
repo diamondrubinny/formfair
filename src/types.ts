@@ -48,6 +48,8 @@ export interface CorpusCase {
 export interface Validator {
   /** Human-readable description shown in reports. */
   readonly description: string;
+  /** Caveats about the target, read after validateAll() resolves and copied into the report. */
+  readonly notes?: readonly string[];
   validateAll(values: readonly string[]): Promise<boolean[]>;
 }
 
@@ -82,6 +84,8 @@ export interface FeatureStat {
 export interface Report {
   field: Field;
   target: string;
+  /** Caveats about the target that affect how the result should be read. */
+  notes: string[];
   total: number;
   accepted: number;
   rejected: number;

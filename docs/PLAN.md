@@ -39,8 +39,8 @@ No server, no database, no accounts, no telemetry. Zero runtime dependencies. No
 | 1 | Project skeleton, corpus schema validation, CI | done |
 | 2 | Corpus v1: names, emails, phones, postal codes | done |
 | 3 | Runner, regex adapter (worker + timeout), diagnosis, pretty/JSON reports, CLI | done |
-| 4 | Adapters: `--module`, `--html`, `--json-schema` | next |
-| 5 | Sharper diagnosis (isolate the offending character or length) | planned |
+| 4 | Adapters: `--module`, `--html`, `--json-schema` | done |
+| 5 | Sharper diagnosis (isolate the offending character or length) | next |
 | 6 | Markdown and SARIF reports | planned |
 | 7 | GitHub Action, npm release with provenance | planned |
 | 8 | Run against widely copied patterns and publish findings | planned |
