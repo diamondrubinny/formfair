@@ -49,12 +49,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/formfair/formfair.git"
+    "url": "git+https://github.com/diamondrubinny/formfair.git"
   },
   "bugs": {
-    "url": "https://github.com/formfair/formfair/issues"
+    "url": "https://github.com/diamondrubinny/formfair/issues"
   },
-  "homepage": "https://github.com/formfair/formfair#readme",
+  "homepage": "https://github.com/diamondrubinny/formfair#readme",
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0",

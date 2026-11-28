@@ -169,6 +169,10 @@ The corpus is young and has not yet been reviewed by native speakers of every la
 - [ ] GitHub Action
 - [ ] Street addresses, more countries, more scripts
 
+## Releasing
+
+Maintainers: bump `version` in `package.json`, push, then publish a GitHub Release tagged `v<version>`. The `Publish to npm` workflow checks that the tag matches, runs the type check and tests, and publishes with npm provenance using the `NPM_TOKEN` repository secret.
+
 ## Privacy and security
 
 FormFair runs entirely on your machine. It makes no network requests and collects no telemetry. See [SECURITY.md](SECURITY.md).
